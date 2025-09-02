@@ -17,10 +17,10 @@ $LOAD_PATH.unshift(File.expand_path("../lib", __dir__))
 require "mewmew"
 
 class McuCli < Thor
-  include Mewmew::ThorMcpExtension
+  include Mewmew
 
-  # Add MCP command to expose CLI as MCP tools
-  add_mcp_command(name: "mcu_cli", version: "1.0.0")
+  # MCP command is automatically added when Mewmew is included!
+  # You can optionally customize it: add_mcp_command(name: "mcu_cli", version: "1.0.0")
   desc "lookup [QUERY]", "Lookup a movie/comic item on Wikipedia and print a summary"
   method_option :lang, type: :string, default: "en", desc: "Wikipedia language code"
   def lookup(query = nil)

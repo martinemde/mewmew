@@ -65,6 +65,8 @@ module Mewmew
   module ThorMcpExtension
     def self.included(base)
       base.extend(ClassMethods)
+      # Automatically add the MCP command with default options
+      base.add_mcp_command
     end
 
     module ClassMethods

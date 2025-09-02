@@ -1,39 +1,99 @@
 # Mewmew
 
-TODO: Delete this and the text below, and describe your gem
+Just add Mewmew to make any Thor CLI into an MCP server.
 
-Welcome to your new gem! In this directory, you'll find the files you need to be able to package up your Ruby library into a gem. Put your Ruby code in the file `lib/mewmew`. To experiment with that code, run `bin/console` for an interactive prompt.
+Mewmew automatically converts Thor CLI commands into MCP (Model Context Protocol) tools that can be used by AI assistants.
 
 ## Installation
 
-TODO: Replace `UPDATE_WITH_YOUR_GEM_NAME_IMMEDIATELY_AFTER_RELEASE_TO_RUBYGEMS_ORG` with your gem name right after releasing it to RubyGems.org. Please do not do it earlier due to security reasons. Alternatively, replace this section with instructions to install your gem from git if you don't plan to release to RubyGems.org.
+Add to your Gemfile:
 
-Install the gem and add to the application's Gemfile by executing:
-
-```bash
-bundle add UPDATE_WITH_YOUR_GEM_NAME_IMMEDIATELY_AFTER_RELEASE_TO_RUBYGEMS_ORG
+```ruby
+gem 'mewmew'
 ```
 
-If bundler is not being used to manage dependencies, install the gem by executing:
-
-```bash
-gem install UPDATE_WITH_YOUR_GEM_NAME_IMMEDIATELY_AFTER_RELEASE_TO_RUBYGEMS_ORG
-```
+or add to a gemspec for a command that already uses Thor.
 
 ## Usage
 
-TODO: Write usage instructions here
+### 1. Include Mewmew in your Thor class
 
-## Development
+Simply add `include Mewmew` to your Thor CLI class:
 
-After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake spec` to run the tests. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
+```ruby
+require 'thor'
+require 'mewmew'
 
-To install this gem onto your local machine, run `bundle exec rake install`. To release a new version, update the version number in `version.rb`, and then run `bundle exec rake release`, which will create a git tag for the version, push git commits and the created tag, and push the `.gem` file to [rubygems.org](https://rubygems.org).
+class MyCli < Thor
+  include Mewmew  # MCP command is automatically added!
 
-## Contributing
+  # Optional: Customize MCP server options
+  # add_mcp_command(name: "my_custom_name", version: "2.0.0")
 
-Bug reports and pull requests are welcome on GitHub at https://github.com/martinemde/mewmew.
+  desc "hello NAME", "Say hello to someone"
+  def hello(name)
+    puts "Hello, #{name}!"
+  end
 
-## License
+  desc "greet", "Greet the world"
+  method_option :style, type: :string, default: "normal", desc: "Greeting style"
+  def greet
+    style = options[:style]
+    case style
+    when "loud"
+      puts "HELLO WORLD!"
+    when "quiet"
+      puts "hello world..."
+    else
+      puts "Hello world!"
+    end
+  end
+end
+```
 
-The gem is available as open source under the terms of the [MIT License](https://opensource.org/licenses/MIT).
+### 2. Start the MCP server
+
+Run your CLI with the `mcp` command:
+
+```bash
+ruby my_cli mcp
+```
+
+## Cursor Integration
+
+To use your CLI with Cursor:
+
+1. **Configure MCP in Cursor**: Add this to your `.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "my_cli": {
+      "command": "/path/to/ruby",
+      "args": ["/path/to/your/my_cli.rb", "mcp"]
+    }
+  }
+}
+```
+
+2. **Restart Cursor** to pick up the MCP configuration
+
+3. **Use in Cursor**: Your CLI commands will now be available as tools that Cursor can call automatically!
+
+## Example
+
+Check out the complete example in `examples/example_cli.rb` which creates a Wikipedia lookup CLI that can be used with Cursor.
+
+## Features
+
+- 🚀 **Automatic detection**: Just `include Mewmew` in any Thor class
+- ⚡ **Zero configuration**: MCP tools are automatically added - no extra steps needed
+- 🛠️ **Works with existing Thor commands out of the box**
+- 📝 **Full option support**: Method options, descriptions, and arguments are preserved
+- 🔄 **Live updates**: Changes to your CLI are immediately available to Cursor
+
+## Requirements
+
+- Ruby 3.0+
+- Thor gem
+- MCP gem (installed automatically)
