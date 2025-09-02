@@ -104,7 +104,7 @@ module Mewmew
           # Extract arguments and options
           method = thor_class.instance_method(command_name.to_sym)
           arg_names = method.parameters
-            .slice(:req, :opt)
+            .select { |type, _| [:req, :opt].include?(type) }
             .map { |_, name| name }
 
           command_args = []
