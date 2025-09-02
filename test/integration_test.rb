@@ -26,7 +26,7 @@ class MCPIntegrationTest
     test_boolean_option
 
     print_summary
-    exit(@passed_tests == @total_tests ? 0 : 1)
+    exit((@passed_tests == @total_tests) ? 0 : 1)
   end
 
   private
@@ -43,7 +43,7 @@ class MCPIntegrationTest
       actual_tools = tools.map { |t| t["name"] }.sort
 
       if actual_tools == expected_tools.sort
-        assert_pass(test_name, "Found expected tools: #{actual_tools.join(', ')}")
+        assert_pass(test_name, "Found expected tools: #{actual_tools.join(", ")}")
 
         # Check tool schemas
         lookup_tool = tools.find { |t| t["name"] == "lookup" }
@@ -64,7 +64,7 @@ class MCPIntegrationTest
     test_name = "Lookup with Query"
     puts "\n🔍 Testing: #{test_name}"
 
-    result = run_mcp_command("tools/call", tool_name: "lookup", args: { query: "mjolnir" })
+    result = run_mcp_command("tools/call", tool_name: "lookup", args: {query: "mjolnir"})
 
     if result[:success] && result[:data]
       content = result[:data]["content"]
@@ -88,7 +88,7 @@ class MCPIntegrationTest
     test_name = "Lookup with Language Option"
     puts "\n🔍 Testing: #{test_name}"
 
-    result = run_mcp_command("tools/call", tool_name: "lookup", args: { query: "thor", lang: "en" })
+    result = run_mcp_command("tools/call", tool_name: "lookup", args: {query: "thor", lang: "en"})
 
     if result[:success] && result[:data]
       content = result[:data]["content"]
@@ -163,7 +163,7 @@ class MCPIntegrationTest
     puts "\n🔍 Testing: #{test_name}"
 
     # Test with lang option (string) - should work
-    result = run_mcp_command("tools/call", tool_name: "lookup", args: { query: "test", lang: "fr" })
+    result = run_mcp_command("tools/call", tool_name: "lookup", args: {query: "test", lang: "fr"})
 
     if result[:success] && result[:data]
       assert_pass(test_name, "Boolean/string options handled correctly")
@@ -187,34 +187,34 @@ class MCPIntegrationTest
       cmd_parts += ["--tool-arg", "#{key}=#{value}"]
     end
 
-    puts "  💻 Running: #{cmd_parts.join(' ')}"
+    puts "  💻 Running: #{cmd_parts.join(" ")}"
 
     stdout, stderr, status = Open3.capture3(*cmd_parts)
 
     if status.success?
       begin
         data = JSON.parse(stdout)
-        { success: true, data: data }
+        {success: true, data: data}
       rescue JSON::ParserError => e
-        { success: false, error: "JSON parse error: #{e.message}, output: #{stdout}" }
+        {success: false, error: "JSON parse error: #{e.message}, output: #{stdout}"}
       end
     else
-      { success: false, error: "Command failed (#{status.exitstatus}): #{stderr}" }
+      {success: false, error: "Command failed (#{status.exitstatus}): #{stderr}"}
     end
   rescue => e
-    { success: false, error: "Exception: #{e.message}" }
+    {success: false, error: "Exception: #{e.message}"}
   end
 
   def assert_pass(test_name, message)
     @total_tests += 1
     @passed_tests += 1
-    @test_results << { name: test_name, status: :pass, message: message }
+    @test_results << {name: test_name, status: :pass, message: message}
     puts "  ✅ PASS: #{message}"
   end
 
   def assert_fail(test_name, message)
     @total_tests += 1
-    @test_results << { name: test_name, status: :fail, message: message }
+    @test_results << {name: test_name, status: :fail, message: message}
     puts "  ❌ FAIL: #{message}"
   end
 
@@ -224,7 +224,7 @@ class MCPIntegrationTest
     puts "=" * 50
 
     @test_results.each do |result|
-      icon = result[:status] == :pass ? "✅" : "❌"
+      icon = (result[:status] == :pass) ? "✅" : "❌"
       puts "#{icon} #{result[:name]}: #{result[:message]}"
     end
 

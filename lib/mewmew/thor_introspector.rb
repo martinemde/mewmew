@@ -20,60 +20,59 @@ module Mewmew
 
     # Get all commands from the Thor class
     def commands
-      @commands ||= thor_class.commands.reject { |name, _| %w[help mcp].include?(name) }
+      @commands ||= thor_class.commands.except("help", "mcp")
     end
 
-      # Convert Thor commands to MCP tools
-  def to_mcp_tools
-    commands.map do |name, command|
-      create_tool_class(name, command, thor_class)
-    end
-  end
-
-  private
-
-  def create_tool_class(command_name, thor_command, thor_class)
-    # Dynamically create a tool class that inherits from MCP::Tool
-    Class.new(MCP::Tool) do
-      # Set the tool metadata
-      tool_name command_name
-      description thor_command.description || "Execute the #{command_name} command"
-
-      # Build input schema from method signature and options
-      schema_properties = {}
-      schema_required = []
-
-      # Handle command arguments from method signature
-      method = thor_class.instance_method(command_name.to_sym)
-      method.parameters.each do |param_type, param_name|
-        case param_type
-        when :req
-          schema_properties[param_name] = {
-            type: "string",
-            description: "#{param_name.to_s.capitalize} argument"
-          }
-          schema_required << param_name.to_s
-        when :opt
-          schema_properties[param_name] = {
-            type: "string",
-            description: "#{param_name.to_s.capitalize} argument (optional)"
-          }
-        when :rest
-          schema_properties[param_name] = {
-            type: "array",
-            items: { type: "string" },
-            description: "Additional #{param_name.to_s.capitalize} arguments"
-          }
-        end
+    # Convert Thor commands to MCP tools
+    def to_mcp_tools
+      commands.map do |name, command|
+        create_tool_class(name, command, thor_class)
       end
+    end
 
-      # Handle command options
-      if thor_command.options
-        thor_command.options.each do |option_name, option|
+    private
+
+    def create_tool_class(command_name, thor_command, thor_class)
+      # Dynamically create a tool class that inherits from MCP::Tool
+      Class.new(MCP::Tool) do
+        # Set the tool metadata
+        tool_name command_name
+        description thor_command.description || "Execute the #{command_name} command"
+
+        # Build input schema from method signature and options
+        schema_properties = {}
+        schema_required = []
+
+        # Handle command arguments from method signature
+        method = thor_class.instance_method(command_name.to_sym)
+        method.parameters.each do |param_type, param_name|
+          case param_type
+          when :req
+            schema_properties[param_name] = {
+              type: "string",
+              description: "#{param_name.to_s.capitalize} argument"
+            }
+            schema_required << param_name.to_s
+          when :opt
+            schema_properties[param_name] = {
+              type: "string",
+              description: "#{param_name.to_s.capitalize} argument (optional)"
+            }
+          when :rest
+            schema_properties[param_name] = {
+              type: "array",
+              items: {type: "string"},
+              description: "Additional #{param_name.to_s.capitalize} arguments"
+            }
+          end
+        end
+
+        # Handle command options
+        thor_command.options&.each do |option_name, option|
           next if option_name == :help
 
           schema = {
-            description: option.description || "#{option.name.to_s.gsub('_', ' ').capitalize} option"
+            description: option.description || "#{option.name.to_s.tr("_", " ").capitalize} option"
           }
 
           case option.type
@@ -85,7 +84,7 @@ module Mewmew
             schema[:default] = option.default if !option.default.nil?
           when :array
             schema[:type] = "array"
-            schema[:items] = { type: "string" }
+            schema[:items] = {type: "string"}
             schema[:default] = option.default if option.default
           else
             schema[:type] = "string"
@@ -94,20 +93,18 @@ module Mewmew
 
           schema_properties[option_name] = schema
         end
-      end
 
-      input_schema(properties: schema_properties, required: schema_required)
+        input_schema(properties: schema_properties, required: schema_required)
 
-      # Define the class method to execute the command
-      define_singleton_method :call do |server_context: nil, **args|
-        begin
+        # Define the class method to execute the command
+        define_singleton_method :call do |server_context: nil, **args|
           # Create a new instance of the Thor class
           thor_instance = thor_class.new
 
           # Extract arguments and options
           method = thor_class.instance_method(command_name.to_sym)
           arg_names = method.parameters
-            .select { |type, _| [:req, :opt].include?(type) }
+            .slice(:req, :opt)
             .map { |_, name| name }
 
           command_args = []
@@ -157,7 +154,6 @@ module Mewmew
         end
       end
     end
-  end
 
     private
 

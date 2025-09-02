@@ -84,7 +84,7 @@ class McuCli < Thor
       end
 
       ranked.first&.first
-    rescue StandardError
+    rescue
       nil
     end
 
@@ -95,7 +95,7 @@ class McuCli < Thor
       uri = URI("https://#{lang}.wikipedia.org/api/rest_v1/page/summary/#{slug}")
       data = fetch_json(uri)
       data && (data["extract"] || data["description"])
-    rescue StandardError
+    rescue
       nil
     end
 

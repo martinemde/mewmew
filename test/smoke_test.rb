@@ -21,7 +21,7 @@ if status.success?
     data = JSON.parse(stdout)
     tools = data["tools"]
     puts "✅ Server started successfully"
-    puts "✅ Found #{tools.length} tools: #{tools.map { |t| t['name'] }.join(', ')}"
+    puts "✅ Found #{tools.length} tools: #{tools.map { |t| t["name"] }.join(", ")}"
   rescue JSON::ParserError => e
     puts "❌ JSON parse error: #{e.message}"
     puts "Raw output: #{stdout}"
@@ -50,7 +50,7 @@ if status.success?
     content = data["content"]
     if content && content[0] && content[0]["text"]
       puts "✅ Tool call successful"
-      puts "✅ Response: #{content[0]['text'].strip[0..100]}..."
+      puts "✅ Response: #{content[0]["text"].strip[0..100]}..."
     else
       puts "❌ No content in response"
       exit 1
