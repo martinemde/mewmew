@@ -162,9 +162,26 @@ module Mewmew
     private
 
     def validate_thor_class!
-      unless defined?(Thor) && thor_class < Thor
-        raise Error, "Class must inherit from Thor"
+      # Check if the class inherits from any Thor-like class
+      unless thor_like_class?(thor_class)
+        raise Error, "Class must inherit from Thor or a Thor-like class. Got: #{thor_class} with superclass: #{thor_class.superclass}"
       end
+    end
+
+    def thor_like_class?(klass)
+      return false unless klass.is_a?(Class)
+
+      # Check the inheritance chain for Thor-like classes
+      current_class = klass
+      while current_class && current_class != Object
+        parent = current_class.superclass
+        if parent && (parent.name == "Thor" || parent.name&.end_with?("::Thor"))
+          return true
+        end
+        current_class = parent
+      end
+
+      false
     end
   end
 end
